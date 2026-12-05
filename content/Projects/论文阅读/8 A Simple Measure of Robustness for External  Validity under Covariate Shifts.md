@@ -1,6 +1,6 @@
 ---
 title: 8 A Simple Measure of Robustness for External  Validity under Covariate Shifts
-date: 2026-12-04
+date: 2026-12-05
 ---
 
 [论文地址](https://arxiv.org/abs/2112.09259)
@@ -210,7 +210,6 @@ $$
 $$
 作者prop计算出
 $$
-
 \begin{aligned}
 \phi(w,\theta,\gamma_0,\alpha_0)
 ={}&

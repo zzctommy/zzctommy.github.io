@@ -1,5 +1,5 @@
 ---
-title: Beyond reweighting On the predictive role of covariate shift in effect generalization
+title: 9 Beyond reweighting On the predictive role of covariate shift in effect generalization
 date: 2026-12-05
 ---
 
