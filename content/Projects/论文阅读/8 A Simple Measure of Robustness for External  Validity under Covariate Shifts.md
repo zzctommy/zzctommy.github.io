@@ -41,8 +41,6 @@ Covariates $X=(X_c,X_e)\in\mathcal{X}$, $X_c$ 其他地区人口统计就能获�
 
 propensity score $\pi(x)=\mathbb{P}[D=1|X=x]$.
 
-$P_X$
-
 **Assumption1** unconf. and overlap
 $$
 Y(0),Y(1)\perp D|X\quad and\quad 0<\epsilon\le \pi(x)\le 1-\epsilon<1
@@ -117,4 +115,180 @@ Why KL?
 Consider a claim $ATE>\tilde{\tau}$, usually $\tilde{\tau}=0$.
 
 **Definition2.2** $\delta^*(\tilde{\tau})=\inf_{F'_X}D_{KL}(F'_X|| F_X)$ where $P'_X<< P_X$ and $P'_X(\chi)=1$.
+
+### 2.3 A closed form solution for quantifying robustness
+
+**Assumption3** CATE is $P_X$-essentially buonded. i.e. exists $M>0$ s.t. $P_X(|\tau(X)|\le M)=1$.
+
+Note that if $P_X'<<P_X$, then assumption3 holds for $P_X'$(just by definition).
+
+**Assumption4** (Non-emptiness) $\mathcal{F}:=\{F_X' s.t. P_X'<<P_X\}$. $L(F_X):=\int_{\mathcal{X}}\tau(X)dF_X(x)$. We require $\tilde{\tau}\in Int(L(\mathcal{F}))$.（hope $L(F_X')<\tilde{\tau}$, not only $\le$）
+
+**Theorem2.1**(closed form solution) Let Assumptions 1-4 hold. $ATE(F_X)>\tilde{\tau}$.
+
+(i) The constrained problem
+$$
+\inf_{F_X':P_X'<<P_X,P_X'(\mathcal{X})=1}D_{KL}(F_X'||F_X)\quad s.t. \quad \int_{\mathcal{X}}\tau(x)F_X'(x)\le \tilde{\tau}
+$$
+ attains a minimun at $F_X^*$, uniquely characterized $P_X$-a.s. by
+$$
+\frac{dF^*_X}{dF_X}(x)=\frac{\exp(-\lambda(\tau(x)-\tilde{\tau}))}{\int_{\mathcal{X}}\exp(-\lambda(\tau(x)-\tilde\tau))dF_X(x)}
+$$
+where $\lambda$ is the unique Lagrangian multiplier defined by the equation
+$$
+\int_{\mathcal{X}}\exp(-\lambda(\tau(x)-\tilde\tau))(\tau(x)-\tilde{\tau})dF_X(x)=0
+$$
+(ii) The robust metric $\delta^*(\tilde{\tau})$ is finite and given by
+$$
+\delta^*(\tilde\tau)=D_{KL}(F_X^*||F_X)=-\log\left(\int_{\mathcal{X}}\exp(-\lambda(\tau(x)-\tilde\tau))dF_X(x)\right)
+$$
+sketch of proof:
+
+$r(x):=dF_X'/dF_X(x)$ then $r(x)\ge 0, \mathbb{E}[r(x)]=1$.（$\mathbb{E}=\mathbb{E}_{F_X}$）
+
+ATE约束条件等价于 $\mathbb{E}[r(X)(\tau(X)-\tilde{\tau})]\le 0$.
+
+原问题变为
+$$
+\inf_{r}\mathbb{E}[r(X)\log r(X)]\quad s.t.\quad r\ge 0, \mathbb{E}[r(X)]=1,\mathbb{E}[r(X)(\tau(X)-\tilde{\tau})]=0
+$$
+构造拉格朗日量
+$$
+\mathcal{L}(r,\lambda,\eta)=\mathbb{E}[r\log r]+\lambda\mathbb{E}[r(\tau-\tilde{\tau})]+\eta(\mathbb{E}[r]-1), \lambda\ge 0,\eta\in\mathbb{R}
+$$
+关于 $r$ 求导（固定在某一个点 $x$，逐点最小化）
+$$
+\log r+1+\lambda(\tau-\tilde{\tau})+\eta
+$$
+令其为 $0$ 得到 $r(x)=e^{-1-\eta} e^{-\lambda(\tau(x)-\tilde{\tau})}$.
+
+调整 $\eta$ s.t. $\mathbb{E}[r]=1$ 得到 $r_{\lambda}(x)=\frac{e^{-\lambda(\tau(x)-\tilde{\tau})}}{\mathbb{E}[e^{-\lambda(\tau(x)-\tilde{\tau})}]}$.
+
+还希望 $\mathbb{E}[r_{\lambda}(X)(\tau(X)-\tilde{\tau})]=0$, equivalently, $\mathbb{E}[(\tau(X)-\tilde{\tau})e^{-\lambda(\tau(X-\tilde{\tau}))}]=0$.
+
+### 2.4 Benchmarking and interpreting robustness
+
+当人们算完 $\delta^*(\tilde{\tau})$ 之后，如何理解其大小？
+
+如果想要从实验地区推广到目标地区，目标地区的协变量会更少。
+
+**Proposition 2.1** Let $X=(X_c,X_e)$. Then for any two distributions $F,G$
+$$
+D_{KL}(G_X||F_X)=D_{KL}(G_{X_c}||F_{X_c})+\mathbb{E}_{G_{X_c}}[D_{KL}(G_{X_e|X_c}||F_{X_e|X_c})]\ge D_{KL}(G_{X_c}||F_{X_c})
+$$
+然后就是因果推断经典问题，我需要假设未知量的大小。Assume
+$$
+D_{KL}(G_X||F_X)=(1+\kappa)D_{KL}(G_{X_c}||F_{X_c})
+$$
+从 $X_c$ 计算RHS，通过 $\kappa$ 转移到 LHS，将会判断 $\kappa=0,0.2,1$ 时能否推翻结论来决定政策能否推广，但是对 $\kappa$ 怎么取，没有任何办法。
+
+## 3 Estimation and Asymptotic Results
+
+data $W=(Y,D,X)$.
+
+Define parameter $\theta_0=(\nu_0,\lambda_0)^T\in\mathbb{R}^2$ ($0<\nu_0\le 1$) s.t.
+$$
+\mathbb{E}[g(W,\theta,\tau)]=\mathbb{E}\begin{bmatrix}\exp(-\lambda_0(\tau_0(X)-\tilde{\tau}))-\nu_0\\ \exp(-\lambda_0(\tau_0(X)-\tilde{\tau}))(\tau_0(X)-\tilde{\tau})\end{bmatrix}=\begin{bmatrix}0\\0\end{bmatrix}
+$$
+下标 $0$ 表示真实值。
+
+Then $\delta^*=-\log \nu_0$.
+
+一个直接的方法是，先identify $\hat{\tau}$ 再用上面的等式解 $\nu,\lambda$.
+
+但是上面的矩条件没有Neyman-orthogonality：
+$$
+\frac{d}{dt}g_1(W,\theta_0,\tau_0+th)|_{t=0}=-\lambda_0\mathbb{E}[h(X)\exp(-\lambda_0(\tau_0(X)-\tilde{\tau}))]
+$$
+一般不是 $0$.
+
+**Proposition3.1** 计算了nonparametric influence function based on $g(\cdot)$。但是我好生气啊，没看懂陈述（influence function）问了AI，他用的定义居然和我前段时间看的Tsiatis的定义还不一样。半参这么乱的吗，没有统一的定义作者还不把他的定义写出来。。。
+
+作者的定义：取另一个分布 $H$，沿着 $F_t=(1-t)F_0+tH$ 扰动 $F_0$，influence function $\phi$ 满足（在某些正则性下）
+$$
+\frac{d}{dt} T_{\theta}(F_t)|_{t=0}=\int\phi(w,\theta,\gamma_0,\alpha_0) dH(w)
+$$
+作者prop计算出
+$$
+
+\begin{aligned}
+\phi(w,\theta,\gamma_0,\alpha_0)
+={}&
+\begin{pmatrix}
+-\lambda e^{-\lambda(\tau_0(x)-\tilde\tau)}\\[1mm]
+e^{-\lambda(\tau_0(x)-\tilde\tau)}
+[1-\lambda(\tau_0(x)-\tilde\tau)]
+\end{pmatrix}\\
+&\quad\times
+\left[
+\frac{d}{\pi_{F_0}(x)}
+\bigl(y-\gamma_{1,F_0}(x)\bigr)
+-
+\frac{1-d}{1-\pi_{F_0}(x)}
+\bigl(y-\gamma_{0,F_0}(x)\bigr)
+\right],
+\end{aligned}
+$$
+其中参数 $\alpha_0=\alpha_{F_0}=(\frac{1}{\pi_{F_0}(x)},\frac{1}{1-\pi_{F_0}(x)})$.
+
+**Proposition3.2** The de-biased function 
+$$
+\psi(w,\gamma,\theta,\alpha)=g(w,\theta,\gamma)+\phi(w,\theta,\gamma,\alpha)
+$$
+is Neyman orthogonal.
+
+Note $\mathbb{E}_{F_0}[\psi(w,\theta,\gamma_0,\alpha_0)]=0$, the GMM(generalized moment method, 通过满足某个期望等式来给出estimator) and K-fold cross-fitting gives
+$$
+\hat\psi(\theta,\hat\gamma,\hat\alpha)=\frac{1}{K}\sum_{k=1}^K\frac{1}{|I_k|}\sum_{i\in I_k}(g(W_i,\theta,\hat{\gamma}_{-k})+\phi(W_i,\theta,\hat{\gamma}_{-k},\hat\alpha_{-k}))
+$$
+
+$$
+\hat{\theta}=\arg\min_{\theta\in\Theta} \hat\psi(\theta,\hat\gamma,\hat\alpha)
+$$
+
+**Assumption5** For any $k$, $||\hat\gamma_{-k}-\gamma_0||^2_{L^2}=o_P(n^{-1/4})$ and $||\hat\alpha_{-k}-\alpha_0||^2_{L^2}=o_P(1)$.
+
+许多机器学习方法可以给出assumption5。例如lasso，random forest，boosting，neural nets等。
+
+**Theorem3.1** Let assumptions 1-5 hold. Then
+$$
+\sqrt{n}(\hat{\theta}-\theta_0)\overset{d}{\to}N(0,S) \quad with\quad S=G^{-1}\Omega (G^{-1})^T
+$$
+
+$$
+G:=\mathbb{E}[D_{\theta}\psi(w,\theta_0,\gamma_0,\alpha_0)],\Omega:=\mathbb{E}[\psi(w,\theta_0,\gamma_0,\alpha_0)\psi(w,\theta_0,\gamma_0,\alpha_0)^T]
+$$
+
+where $D_{\theta}$ is Jacobian.
+
+**Corollary 1** Let $\hat{\delta^*}=-\log(\hat\nu)$ then
+$$
+\sqrt{n}(\hat{\delta^*}-\delta^*)\overset{d}{\to}N(0,S_{11}/\nu_0^2)
+$$
+
+### 3.1 Reporting features of the least-favorable distribution
+
+额，非常技术性的东西，基本就是theorem3.1的推广。
+
+## 4 Empirical Application
+
+2008.3-2008.9 Organ州通过抽签向符合条件的人提供参与医疗保险的机会。由于中签者不一定参保，作者关心的是ITT：获得参保机会对ATE的影响。
+
+研究者统计的协变量为6个二元协变量，从而 $|\mathcal{X}|=64$。剩下的就是用前三章的方法算一些指标。
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
