@@ -1,6 +1,6 @@
 ---
 date: 2026-11-22
-title: Improving randomized controlled trial analysis via data-adaptive borrowing
+title: 5 Improving randomized controlled trial analysis via data-adaptive borrowing
 ---
 
 [论文地址](https://arxiv.org/abs/2306.16642)

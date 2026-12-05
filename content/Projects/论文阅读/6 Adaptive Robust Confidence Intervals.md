@@ -1,6 +1,6 @@
 ---
 date: 2026-11-24
-title: Adaptive Robust Confidence Intervals
+title: 6 Adaptive Robust Confidence Intervals
 ---
 
 [论文地址](https://arxiv.org/abs/2410.22647)
