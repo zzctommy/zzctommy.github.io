@@ -136,7 +136,7 @@ Let events $\{C_m^{(M)}\}_{m=1}^{M}$ be a disjoint covering of sample space of $
 $$
 Q(E)=\sum_{m=1}^M P(E|C_m^{(M)})\cdot \frac{W_m}{\sum_{m'=1}^M W_{m'}}
 $$
-Where $W_m$ are iid positive r.v. that are bounded away from $0$ with finite variance.
+Where $W_m$ are iid positive r.v. that are bounded away from $0$ with finite variance.（文章 $Q$ 的定义疑似多除了一个 $M$）
 
 treatment indicator $T$ is assumed to be independent of $(X,U)$ and its distribution is invariant across sites.
 
